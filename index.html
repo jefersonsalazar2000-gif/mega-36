@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Importante para notch y modo app -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MEGA STORE 360</title>
+
+  <!-- PWA (manifest y SW se crean dinámicamente para mantener TODO en un solo archivo) -->
+  <meta name="theme-color" content="#161B22" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MEGA STORE 360" />
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fuente -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet"/>
+
+  <style>
+    html, body { height: 100%; }
+    body { font-family: 'Outfit', sans-serif; background:#0D1117; color:#c9d1d9; font-size:16px; }
+    @media (display-mode: standalone) {
+      body { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+      header { padding-top: env(safe-area-inset-top); }
+      footer { padding-bottom: env(safe-area-inset-bottom); }
+    }
+    .gradient-text{ background:linear-gradient(90deg,#30CFD0,#c43ad6); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .card{ background:#161B22; border:1px solid #30363d; transition:transform .3s, box-shadow .3s; }
+    .card:hover{ transform:translateY(-8px); box-shadow:0 20px 25px -5px rgba(0,0,0,.2), 0 10px 10px -5px rgba(0,0,0,.1); }
+    .btn-amazon{ background:linear-gradient(90deg,#FF9900,#F0C14B); color:#111; transition:all .3s; }
+    .btn-amazon:hover{ box-shadow:0 0 20px rgba(255,153,0,.5); transform:scale(1.05); }
+    .btn-admin{ background:#8B5CF6; } .btn-edit{ background:#3B82F6; } .btn-delete{ background:#EF4444; }
+    ::-webkit-scrollbar{ width:8px; } ::-webkit-scrollbar-track{ background:#161B22; }
+    ::-webkit-scrollbar-thumb{ background:#30363d; border-radius:10px; } ::-webkit-scrollbar-thumb:hover{ background:#586069; }
+    .modal{ background:rgba(13,17,23,.8); backdrop-filter:blur(5px); }
+    .file-input-label{ background:#374151; color:#fff; padding:.5rem 1rem; border-radius:.375rem; cursor:pointer; transition:background-color .2s; }
+    .file-input-label:hover{ background:#4B5563; }
+    .social-icon:hover{ transform:scale(1.2); color:#fff; }
+    .touch-target{ min-width:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; }
+    .aspect-square img{ width:100%; height:100%; object-fit:cover; }
+    .modal .overflow-y-auto{ -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Header -->
+  <header class="bg-[#161B22]/80 backdrop-blur-lg sticky top-0 z-40 border-b border-[#30363d]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <div class="flex items-center gap-3">
+          <!-- Logo -->
+          <svg class="w-12 h-12" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="MEGA STORE 360 logo">
+            <defs><linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#30CFD0"/><stop offset="100%" style="stop-color:#c43ad6"/></linearGradient></defs>
+            <circle cx="50" cy="50" r="46" fill="#161B22" stroke="url(#logoGradient)" stroke-width="8"/>
+            <text x="50" y="55" font-family="Outfit, sans-serif" font-size="40" font-weight="900" fill="url(#logoGradient)" text-anchor="middle" alignment-baseline="middle">J_A</text>
+          </svg>
+          <h1 class="text-3xl md:text-5xl font-black gradient-text">MEGA STORE 360</h1>
+        </div>
+        <div class="flex items-center space-x-4">
+          <p class="hidden sm:block text-gray-400">Tu portal de afiliados</p>
+          <button id="admin-toggle" title="Modo Administrador" class="text-gray-400 hover:text-white transition-colors touch-target">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756.426-1.756 2.924 0 3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Admin Controls -->
+    <div id="admin-controls" class="hidden mb-6 text-center">
+      <button id="add-product-btn" class="btn-admin text-white font-bold py-2 px-6 rounded-lg shadow-lg hover:shadow-xl transition-all touch-target">+ Agregar Producto Nuevo</button>
+    </div>
+
+    <!-- Filtros -->
+    <div class="mb-6 p-4 bg-[#161B22] border border-[#30363d] rounded-lg flex flex-col sm:flex-row gap-4 items-center">
+      <input type="search" id="search-input" placeholder="🔍 Buscar productos..." class="w-full sm:w-2/3 bg-[#0D1117] border border-[#30363d] rounded-md px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-[#30CFD0]" inputmode="search"/>
+      <select id="category-filter" class="w-full sm:w-1/3 bg-[#0D1117] border border-[#30363d] rounded-md px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-[#30CFD0]">
+        <option value="all">Todas las Categorías</option>
+      </select>
+    </div>
+
+    <!-- Grid: 2 columnas en móvil -->
+    <div id="product-grid" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6"></div>
+  </main>
+
+  <!-- Modal Producto -->
+  <div id="product-modal" class="fixed inset-0 modal z-50 hidden items-center justify-center p-4">
+    <div class="card w-full max-w-2xl max-h-[90vh] flex flex-col rounded-xl overflow-hidden">
+      <div class="flex justify-between items-center p-6 border-b border-[#30363d]">
+        <h2 id="modal-title" class="text-2xl font-bold gradient-text">Agregar Producto</h2>
+        <button id="close-modal-btn" class="text-gray-400 hover:text-white text-3xl touch-target" aria-label="Cerrar modal">&times;</button>
+      </div>
+      <div class="p-6 overflow-y-auto flex-grow" style="max-height:80vh; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;">
+        <form id="product-form" class="space-y-4">
+          <input type="hidden" id="product-id"/>
+          <div>
+            <label for="product-name" class="block text-sm font-medium text-gray-400">Nombre del Producto</label>
+            <input type="text" id="product-name" required class="mt-1 block w-full bg-[#0D1117] border border-[#30363d] rounded-md p-2 text-white" inputmode="text"/>
+          </div>
+          <div>
+            <label for="product-category" class="block text-sm font-medium text-gray-400">Categoría</label>
+            <input type="text" id="product-category" required class="mt-1 block w-full bg-[#0D1117] border border-[#30363d] rounded-md p-2 text-white" inputmode="text"/>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="product-price" class="block text-sm font-medium text-gray-400">Precio (ej. 49.99)</label>
+              <input type="number" step="0.01" id="product-price" required class="mt-1 block w-full bg-[#0D1117] border border-[#30363d] rounded-md p-2 text-white" inputmode="decimal"/>
+            </div>
+            <div>
+              <label for="product-rating" class="block text-sm font-medium text-gray-400">Rating (ej. 4.8)</label>
+              <input type="number" step="0.1" max="5" min="0" id="product-rating" required class="mt-1 block w-full bg-[#0D1117] border border-[#30363d] rounded-md p-2 text-white" inputmode="decimal"/>
+            </div>
+          </div>
+          <div>
+            <label for="product-imageUrl" class="block text-sm font-medium text-gray-400">URL de la Imagen</label>
+            <input type="url" id="product-imageUrl" placeholder="Pega la URL o sube un archivo" required class="mt-1 block w-full bg-[#0D1117] border border-[#30363d] rounded-md p-2 text-white" inputmode="url"/>
+          </div>
+          <div>
+            <label for="product-imageFile" class="block text-sm font-medium text-gray-400">O sube un archivo:</label>
+            <div class="mt-2 flex items-center gap-4">
+              <label for="product-imageFile" class="file-input-label touch-target">Seleccionar archivo</label>
+              <input type="file" id="product-imageFile" accept="image/*" class="hidden"/>
+              <img id="image-preview" src="" alt="Vista previa" class="h-16 w-16 object-cover rounded-md hidden bg-[#0D1117]"/>
+            </div>
+          </div>
+          <div>
+            <label for="product-affiliateUrl" class="block text-sm font-medium text-gray-400">URL de Afiliado de Amazon</label>
+            <input type="url" id="product-affiliateUrl" required class="mt-1 block w-full bg-[#0D1117] border border-[#30363d] rounded-md p-2 text-white" placeholder="https://www.amazon.com/dp/XXXX?tag=TU_TAG" inputmode="url"/>
+            <p class="text-xs text-gray-500 mt-1">Ejemplo: https://www.amazon.com/dp/XXXXXXXX?tag=kaninosabioan-20</p>
+          </div>
+        </form>
+      </div>
+      <div class="p-6 border-t border-[#30363d] bg-[#0D1117]">
+        <button id="save-product-btn" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg transition-colors touch-target">Guardar Cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-[#161B22] border-t border-[#30363d] mt-12">
+    <div class="max-w-7xl mx-auto py-6 px-4 text-center text-gray-500">
+      <p>&copy; <span id="year"></span> MEGA STORE 360. Todos los derechos reservados.</p>
+      <p class="text-xs mt-2">Como Afiliado de Amazon, gano por compras calificadas.</p>
+      <a href="http://www.youtube.com/@SABIDURIAANIMAL86" target="_blank" rel="noopener noreferrer" class="inline-block mt-4 bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg transition-colors shadow-lg">Visita nuestro canal de YouTube</a>
+      <div class="flex justify-center items-center space-x-6 mt-6">
+        <a href="#" class="text-gray-400 social-icon transition-all duration-300" aria-label="Facebook">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" clip-rule="evenodd"/></svg>
+        </a>
+        <a href="#" class="text-gray-400 social-icon transition-all duration-300" aria-label="Instagram">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12.315 2c2.43 0 2.784.013 3.808.06 1.064.049 1.791.218 2.427.465a4.902 4.902 0 011.772 1.153 4.902 4.902 0 011.153 1.772c.247.636.416 1.363.465 2.427.048 1.024.06 1.378.06 3.808s-.012 2.784-.06 3.808c-.049 1.064-.218 1.791-.465 2.427a4.902 4.902 0 01-1.153 1.772 4.902 4.902 0 01-1.772 1.153c-.636.247-1.363.416-2.427.465-1.024.048-1.378.06-3.808.06s-2.784-.013-3.808-.06c-1.064-.049-1.791-.218-2.427-.465a4.902 4.902 0 01-1.772-1.153 4.902 4.902 0 01-1.153-1.772c-.247-.636-.416-1.363-.465-2.427-.048-1.024-.06-1.378-.06-3.808s.012-2.784.06-3.808c.049-1.064.218-1.791.465-2.427a4.902 4.902 0 011.153-1.772A4.902 4.902 0 016.343 2.525c.636-.247 1.363-.416 2.427-.465C9.793 2.013 10.147 2 12.315 2zM12 7a5 5 0 100 10 5 5 0 000-10zm0 8a3 3 0 110-6 3 3 0 010 6zm5.25-9.75a1.25 1.25 0 100-2.5 1.25 1.25 0 000 2.5z" clip-rule="evenodd"/></svg>
+        </a>
+        <a href="#" class="text-gray-400 social-icon transition-all duration-300" aria-label="X">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </a>
+        <a href="#" class="text-gray-400 social-icon transition-all duration-300" aria-label="TikTok">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91.02.08 0 .14.02.2.04.54.08.98.35 1.38.71.4.36.66.82.79 1.38.04.17.04.34.04.52v5.38c-.53-.13-1.07-.26-1.6-.4-.44-.11-.8-.4-1.08-.77a2.03 2.03 0 00-1.28-1.01c-.5-.17-1.02-.27-1.54-.36-.1-.02-.2-.02-.3-.02-.32 0-.63.02-.95.04-.63.04-1.26.15-1.88.35a3.3 3.3 0 00-1.53 1.14c-.39.53-.61 1.15-.69 1.81-.03.25-.05.5-.05.75v1.65c.02.26.04.52.07.78.03.26.09.52.17.77.23.68.64 1.28 1.2 1.74.57.47 1.24.78 1.98.92.62.12 1.25.16 1.88.13.33-.02.66-.05.98-.1.25-.04.5-.1.74-.17.72-.21 1.4-.56 1.95-1.08.48-.45.81-1 .98-1.6s.2-1.21.14-1.83v-3.48c.53.12 1.06.25 1.59.39.44.11.8.4 1.08.77.29.37.5.8.62 1.28.17.65.22 1.32.16 1.98-.09.98-.38 1.91-.84 2.75-.46.84-1.08 1.54-1.83 2.07-1.06.75-2.31 1.2-3.64 1.31-.62.05-1.24.06-1.86.04a7.83 7.83 0 01-4.57-1.11c-1.23-.68-2.22-1.69-2.88-2.95-.39-.75-.63-1.58-.71-2.45-.05-.48-.06-.97-.06-1.46v-2.1c0-.59.02-1.18.06-1.76.08-1.11.41-2.19 1-3.15.6-.96 1.42-1.74 2.4-2.29.98-.55 2.09-.92 3.25-1.08.43-.06.86-.08 1.29-.08.66 0 1.32.02 1.98.06"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========= PWA: Manifest + Service Worker (todo en un archivo) ========= -->
+  <script>
+    (function setupPWA(){
+      // Icono SVG pequeño en data URL (se usa para manifest e iOS tomará captura si no soporta data URL)
+      const svgIcon = encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512">'+
+        '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#30CFD0"/><stop offset="100%" stop-color="#c43ad6"/></linearGradient></defs>'+
+        '<rect width="512" height="512" rx="96" ry="96" fill="#161B22"/>'+
+        '<circle cx="256" cy="256" r="210" fill="none" stroke="url(#g)" stroke-width="24"/>'+
+        '<text x="256" y="300" font-family="Arial Black,Arial" font-size="180" text-anchor="middle" fill="url(#g)">J_A</text>'+
+        '</svg>'
+      );
+      const iconDataUrl = `data:image/svg+xml;charset=utf-8,${svgIcon}`;
+
+      const manifest = {
+        name: "MEGA STORE 360",
+        short_name: "MegaStore",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#0D1117",
+        theme_color: "#161B22",
+        icons: [
+          { src: iconDataUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any" },
+          { src: iconDataUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any" }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], {type:'application/manifest+json'});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = url;
+      document.head.appendChild(link);
+
+      // Service Worker simple (cache-first)
+      const swCode = `
+        const CACHE = 'mega-store-360-singlefile-v1';
+        self.addEventListener('install', e=>{
+          e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./'])).then(()=>self.skipWaiting()));
+        });
+        self.addEventListener('activate', e=>{
+          e.waitUntil(caches.keys().then(keys=>Promise.all(keys.map(k=>k!==CACHE && caches.delete(k)))));
+          self.clients.claim();
+        });
+        self.addEventListener('fetch', e=>{
+          e.respondWith(caches.match(e.request).then(res=>res || fetch(e.request).catch(()=>caches.match('./'))));
+        });
+      `;
+      if ('serviceWorker' in navigator) {
+        const swBlob = new Blob([swCode], {type:'text/javascript'});
+        const swUrl = URL.createObjectURL(swBlob);
+        window.addEventListener('load', ()=> navigator.serviceWorker.register(swUrl).catch(()=>{}));
+      }
+    })();
+  </script>
+
+  <!-- ========= APP (Firebase + UI + Sync tiempo real) ========= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-auth.js";
+    import { getFirestore, enableIndexedDbPersistence, collection, doc, addDoc, setDoc, deleteDoc, onSnapshot, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore.js";
+
+    /* ===== 1) Configura tu Firebase ===== */
+    const firebaseConfig = {
+      apiKey: "TU_API_KEY",                // TODO: Pega tus valores
+      authDomain: "TU_AUTH_DOMAIN",
+      projectId: "TU_PROJECT_ID",
+      storageBucket: "TU_STORAGE_BUCKET",
+      messagingSenderId: "TU_SENDER_ID",
+      appId: "TU_APP_ID"
+    };
+    const ADMIN_EMAIL = "tu-correo-admin@dominio.com"; // TODO
+    const ADMIN_PASSWORD = "tu-contraseña-fuerte";     // TODO
+
+    /* ===== 2) Inicialización ===== */
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db   = getFirestore(app);
+    enableIndexedDbPersistence(db).catch(()=>{});
+
+    /* ===== 3) Estado/UI ===== */
+    let products = [];
+    let adminMode = false;
+
+    const productGrid = document.getElementById('product-grid');
+    const searchInput = document.getElementById('search-input');
+    const categoryFilter = document.getElementById('category-filter');
+    const adminToggle = document.getElementById('admin-toggle');
+    const adminControls = document.getElementById('admin-controls');
+    const addProductBtn = document.getElementById('add-product-btn');
+    const productModal = document.getElementById('product-modal');
+    const closeModalBtn = document.getElementById('close-modal-btn');
+    const productForm = document.getElementById('product-form');
+    const modalTitle = document.getElementById('modal-title');
+    const saveProductBtn = document.getElementById('save-product-btn');
+    const imageFileInput = document.getElementById('product-imageFile');
+    const imageUrlInput = document.getElementById('product-imageUrl');
+    const imagePreview = document.getElementById('image-preview');
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const saveAdminMode = () => localStorage.setItem('megaStoreAdminMode', adminMode ? '1' : '0');
+    const loadAdminMode = () => localStorage.getItem('megaStoreAdminMode') === '1';
+
+    /* ===== 4) PIN local (2ª capa) ===== */
+    const PIN_KEY = 'megaStoreAdminPIN_SHA256';
+    const toHex = b => Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');
+    const sha256 = async (t) => {
+      if (crypto?.subtle) {
+        const d = new TextEncoder().encode(t);
+        const h = await crypto.subtle.digest('SHA-256', d);
+        return toHex(h);
+      }
+      let h=0; for (let i=0;i<t.length;i++){ h=Math.imul(31,h)+t.charCodeAt(i)|0; } return String(h);
+    };
+    const ensurePinExists = async () => {
+      if (localStorage.getItem(PIN_KEY)) return true;
+      const set = confirm('¿Configurar un PIN para el Modo Admin? (Recomendado)');
+      if (!set) return false;
+      let p1 = prompt('Crea tu PIN (4–8 dígitos):'); if (!p1) return false;
+      p1 = p1.trim();
+      if (!/^\d{4,8}$/.test(p1)) { alert('El PIN debe tener 4 a 8 dígitos.'); return false; }
+      const p2 = prompt('Confirma tu PIN:'); if (p1 !== (p2||'').trim()) { alert('No coincide.'); return false; }
+      localStorage.setItem(PIN_KEY, await sha256(p1));
+      alert('PIN guardado.');
+      return true;
+    };
+    const verifyPin = async () => {
+      const s = localStorage.getItem(PIN_KEY);
+      if (!s) return await ensurePinExists();
+      const input = prompt('Introduce tu PIN de Admin:'); if (!input) return false;
+      if (await sha256(input.trim()) === s) return true;
+      alert('PIN incorrecto.'); return false;
+    };
+
+    /* ===== 5) Render ===== */
+    const renderProducts = () => {
+      const term = (searchInput.value || '').toLowerCase();
+      const cat  = categoryFilter.value || 'all';
+      const filtered = products.filter(p =>
+        (p.name?.toLowerCase().includes(term) || p.category?.toLowerCase().includes(term)) &&
+        (cat === 'all' || p.category === cat)
+      );
+
+      productGrid.innerHTML = '';
+      if (!filtered.length) {
+        productGrid.innerHTML = '<p class="col-span-full text-center text-gray-400">No se encontraron productos.</p>';
+        return;
+      }
+
+      filtered.forEach(product => {
+        const rating = Number(product.rating) || 0;
+        const stars = '⭐'.repeat(Math.round(rating)) + '✩'.repeat(5 - Math.round(rating));
+        const adminButtons = adminMode ? `
+          <div class="absolute top-2 right-2 flex gap-2">
+            <button class="edit-btn btn-edit p-2 rounded-full text-white shadow-lg touch-target" data-id="${product.id}" title="Editar">✏️</button>
+            <button class="delete-btn btn-delete p-2 rounded-full text-white shadow-lg touch-target" data-id="${product.id}" title="Eliminar">🗑️</button>
+          </div>` : '';
+
+        const affiliateSmall = adminMode && product.affiliateUrl
+          ? `<a class="mt-2 text-xs text-blue-300 break-all underline" href="${product.affiliateUrl}" target="_blank" rel="noopener noreferrer">${product.affiliateUrl}</a>` : '';
+
+        const card = `
+          <div class="card rounded-lg overflow-hidden flex flex-col p-4 relative" data-id="${product.id}">
+            ${adminButtons}
+            <div class="bg-[#0D1117] rounded-md mb-4 aspect-square flex items-center justify-center">
+              <img src="${product.imageUrl}" alt="${product.name||''}" class="w-full h-full object-cover"
+                   onerror="this.onerror=null;this.src='https://placehold.co/400x400/161B22/FFFFFF?text=Imagen+no+disponible';">
+            </div>
+            <div class="flex flex-col flex-grow">
+              <span class="text-xs text-gray-500 font-semibold">${(product.category||'').toUpperCase()}</span>
+              <h3 class="text-lg font-bold text-gray-200 mt-1 flex-grow">${product.name||''}</h3>
+              <div class="flex items-center mt-2">
+                <span class="text-yellow-400 text-sm">${stars}</span>
+                <span class="text-gray-400 text-xs ml-2">(${rating.toFixed(1)})</span>
+              </div>
+              <div class="flex items-center justify-between mt-4">
+                <span class="text-2xl font-black text-white">$${(Number(product.price)||0).toFixed(2)}</span>
+                <a href="${product.affiliateUrl||'#'}" target="_blank" rel="noopener noreferrer"
+                   class="btn-amazon text-sm font-bold py-2 px-3 rounded-md" title="${product.affiliateUrl||''}">
+                  Ver en Amazon
+                </a>
+              </div>
+              ${affiliateSmall}
+            </div>
+          </div>`;
+        productGrid.insertAdjacentHTML('beforeend', card);
+      });
+    };
+
+    const populateCategories = () => {
+      const categories = [...new Set(products.map(p => p.category).filter(Boolean))];
+      categoryFilter.innerHTML = '<option value="all">Todas las Categorías</option>';
+      categories.sort().forEach(category => {
+        const o = document.createElement('option');
+        o.value = category; o.textContent = category;
+        categoryFilter.appendChild(o);
+      });
+      categoryFilter.value = 'all';
+    };
+
+    /* ===== 6) Firestore tiempo real ===== */
+    const productsRef = collection(db, 'products');
+    const q = query(productsRef, orderBy('createdAt','desc'));
+    onSnapshot(q, snap => {
+      products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      populateCategories();
+      renderProducts();
+    });
+
+    /* ===== 7) Auth + Admin Mode ===== */
+    const tryFirebaseSignIn = async () => {
+      if (auth.currentUser) return true;
+      try { await signInWithEmailAndPassword(auth, ADMIN_EMAIL, ADMIN_PASSWORD); return true; }
+      catch(e){ alert('No se pudo autenticar en Firebase. Revisa ADMIN_EMAIL y ADMIN_PASSWORD.'); return false; }
+    };
+
+    const toggleAdminMode = () => {
+      adminMode = !adminMode;
+      adminControls.classList.toggle('hidden');
+      adminToggle.classList.toggle('text-purple-400', adminMode);
+      saveAdminMode();
+      renderProducts();
+    };
+
+    const attemptToggleAdminMode = async () => {
+      if (!adminMode) {
+        const okPin = await verifyPin(); if (!okPin) return;
+        const okAuth = await tryFirebaseSignIn(); if (!okAuth) return;
+      }
+      toggleAdminMode();
+    };
+
+    /* ===== 8) CRUD Firestore ===== */
+    const upsertProduct = async (p) => {
+      if (p.id) {
+        const ref = doc(db, 'products', String(p.id));
+        await setDoc(ref, {
+          name:p.name, category:p.category, price:p.price, rating:p.rating,
+          imageUrl:p.imageUrl, affiliateUrl:p.affiliateUrl, updatedAt:serverTimestamp()
+        }, { merge:true });
+      } else {
+        const ref = await addDoc(productsRef, {
+          name:p.name, category:p.category, price:p.price, rating:p.rating,
+          imageUrl:p.imageUrl, affiliateUrl:p.affiliateUrl,
+          createdAt:serverTimestamp(), updatedAt:serverTimestamp()
+        });
+        p.id = ref.id;
+      }
+    };
+    const removeProduct = async (id) => { await deleteDoc(doc(db, 'products', String(id))); };
+
+    /* ===== 9) UI Listeners ===== */
+    searchInput.addEventListener('input', renderProducts);
+    categoryFilter.addEventListener('change', renderProducts);
+    adminToggle.addEventListener('click', attemptToggleAdminMode);
+
+    const openProductModal = (product=null) => {
+      productForm.reset();
+      imagePreview.classList.add('hidden'); imagePreview.src='';
+      document.getElementById('product-affiliateUrl').value = product ? (product.affiliateUrl||'') : 'https://www.amazon.com';
+      if (product) {
+        modalTitle.textContent = "Editar Producto";
+        document.getElementById('product-id').value = product.id||'';
+        document.getElementById('product-name').value = product.name||'';
+        document.getElementById('product-category').value = product.category||'';
+        document.getElementById('product-price').value = product.price ?? '';
+        document.getElementById('product-rating').value = product.rating ?? '';
+        imageUrlInput.value = product.imageUrl || '';
+        if (product.imageUrl) { imagePreview.src = product.imageUrl; imagePreview.classList.remove('hidden'); }
+      } else {
+        modalTitle.textContent = "Agregar Producto";
+        document.getElementById('product-id').value = '';
+      }
+      productModal.classList.remove('hidden'); productModal.classList.add('flex');
+    };
+    const closeProductModal = () => { productModal.classList.add('hidden'); productModal.classList.remove('flex'); };
+
+    document.getElementById('add-product-btn').addEventListener('click', ()=>openProductModal());
+    document.getElementById('close-modal-btn').addEventListener('click', closeProductModal);
+    productModal.addEventListener('click', e=>{ if (e.target===productModal) closeProductModal(); });
+
+    imageFileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => { const dataUrl = ev.target.result;
+        imageUrlInput.value = dataUrl; imagePreview.src = dataUrl; imagePreview.classList.remove('hidden'); };
+      reader.readAsDataURL(file);
+    });
+
+    productForm.addEventListener('submit', e=>e.preventDefault());
+    saveProductBtn.addEventListener('click', async () => {
+      if (!auth.currentUser) { alert('Activa Modo Admin (PIN) para guardar.'); return; }
+      const id = document.getElementById('product-id').value || '';
+      const np = {
+        id: id || null,
+        name: document.getElementById('product-name').value.trim(),
+        category: document.getElementById('product-category').value.trim(),
+        price: parseFloat(document.getElementById('product-price').value),
+        rating: parseFloat(document.getElementById('product-rating').value),
+        imageUrl: document.getElementById('product-imageUrl').value.trim(),
+        affiliateUrl: document.getElementById('product-affiliateUrl').value.trim()
+      };
+      if(!np.name || !np.category || isNaN(np.price) || isNaN(np.rating) || !np.imageUrl || !np.affiliateUrl){
+        alert("Por favor, completa todos los campos."); return;
+      }
+      try { await upsertProduct(np); closeProductModal(); }
+      catch(e){ console.error(e); alert('No se pudo guardar en la nube. Revisa conexión/Auth.'); }
+    });
+
+    productGrid.addEventListener('click', async (e) => {
+      const editBtn = e.target.closest('.edit-btn');
+      const deleteBtn = e.target.closest('.delete-btn');
+      if (editBtn) {
+        const productId = editBtn.dataset.id;
+        const productToEdit = products.find(p => String(p.id) === String(productId));
+        if (productToEdit) openProductModal(productToEdit);
+      }
+      if (deleteBtn) {
+        if (!auth.currentUser) { alert('Activa Modo Admin para eliminar.'); return; }
+        const productId = deleteBtn.dataset.id;
+        if (confirm('¿Eliminar este producto?')) {
+          try { await removeProduct(productId); } catch(e){ alert('No se pudo eliminar.'); }
+        }
+      }
+    });
+
+    // Long-press para editar (solo admin)
+    let longPressTimer=null, longPressTargetId=null;
+    const startLongPress=(t)=>{ if(!adminMode) return; const card=t.closest('.card'); if(!card) return;
+      const pid=card.getAttribute('data-id'); if(!pid) return; longPressTargetId=pid;
+      longPressTimer=setTimeout(()=>{ const pr=products.find(p=>String(p.id)===String(longPressTargetId)); if(pr) openProductModal(pr); },600); };
+    const cancelLongPress=()=>{ clearTimeout(longPressTimer); longPressTimer=null; longPressTargetId=null; };
+    productGrid.addEventListener('touchstart',(e)=>startLongPress(e.target),{passive:true});
+    productGrid.addEventListener('touchend',cancelLongPress,{passive:true});
+    productGrid.addEventListener('touchmove',cancelLongPress,{passive:true});
+    productGrid.addEventListener('touchcancel',cancelLongPress,{passive:true});
+
+    // Estado inicial
+    onAuthStateChanged(auth, (user) => {
+      if (user && loadAdminMode()) {
+        adminControls.classList.remove('hidden');
+        adminToggle.classList.add('text-purple-400');
+        adminMode = true;
+      }
+    });
+
+    // Forzar "Todas" al cargar
+    categoryFilter.value = 'all';
+  </script>
+
+</body>
+</html>
